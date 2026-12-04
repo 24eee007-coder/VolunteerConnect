@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback | VolunteerConnect</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fb;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 30px;
+}
+
+.header {
+    background: linear-gradient(135deg, #1e40af, #60a5fa);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin-bottom: 10px;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.05);
+}
+
+.shift-info {
+    background: #eff6ff;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.shift-info p {
+    margin-top: 10px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.rating input {
+    display: none;
+}
+
+.rating label {
+    font-size: 40px;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.rating label:hover,
+.rating label:hover ~ label,
+.rating input:checked ~ label {
+    color: #f59e0b;
+}
+
+textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+textarea:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.btn {
+    display: inline-block;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.messages {
+    margin-bottom: 15px;
+}
+
+.message {
+    background: #dcfce7;
+    color: #166534;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>⭐ Volunteer Feedback</h1>
+        <p>Share your experience and help us improve future activities.</p>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="card">
+
+        <div class="shift-info">
+            <h3>{{ registration.shift.title }}</h3>
+
+            <p>📍 {{ registration.shift.location }}</p>
+
+            <p>📅 {{ registration.shift.date }}</p>
+
+            <p>⏰ {{ registration.verified_hours }} verified hours</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>How was your volunteering experience?</label>
+
+            <div class="rating">
+
+                <input type="radio" id="star5" name="rating"
+                       value="5" required
+                       {% if existing_feedback.rating == 5 %}checked{% endif %}>
+                <label for="star5" title="Excellent">★</label>
+
+                <input type="radio" id="star4" name="rating"
+                       value="4"
+                       {% if existing_feedback.rating == 4 %}checked{% endif %}>
+                <label for="star4" title="Very Good">★</label>
+
+                <input type="radio" id="star3" name="rating"
+                       value="3"
+                       {% if existing_feedback.rating == 3 %}checked{% endif %}>
+                <label for="star3" title="Good">★</label>
+
+                <input type="radio" id="star2" name="rating"
+                       value="2"
+                       {% if existing_feedback.rating == 2 %}checked{% endif %}>
+                <label for="star2" title="Fair">★</label>
+
+                <input type="radio" id="star1" name="rating"
+                       value="1"
+                       {% if existing_feedback.rating == 1 %}checked{% endif %}>
+                <label for="star1" title="Poor">★</label>
+
+            </div>
+
+            <label for="comment">Your Feedback</label>
+
+            <textarea
+                id="comment"
+                name="comment"
+                placeholder="Share your experience..."
+            >{% if existing_feedback %}{{ existing_feedback.comment }}{% endif %}</textarea>
+
+            <div class="actions">
+
+                <button class="btn" type="submit">
+                    Submit Feedback
+                </button>
+
+                <a class="btn" href="{% url 'my_shifts' %}">
+                    Back to My Shifts
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

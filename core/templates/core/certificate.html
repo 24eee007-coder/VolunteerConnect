@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteer Certificate</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: #edf2f7;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.btn {
+    background: #2563eb;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+.certificate {
+    background: white;
+    border: 12px solid #1e40af;
+    outline: 3px solid #d4af37;
+    outline-offset: -22px;
+    padding: 70px 50px;
+    text-align: center;
+    min-height: 700px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    position: relative;
+}
+
+.logo {
+    color: #1e40af;
+    font-family: Arial, sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.certificate h1 {
+    font-size: 46px;
+    color: #1e40af;
+    margin: 35px 0 15px;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    font-size: 20px;
+    color: #64748b;
+}
+
+.name {
+    font-size: 38px;
+    font-weight: bold;
+    color: #0f172a;
+    border-bottom: 2px solid #d4af37;
+    display: inline-block;
+    padding: 10px 40px;
+    margin: 30px 0;
+}
+
+.description {
+    font-size: 19px;
+    line-height: 1.8;
+    max-width: 750px;
+    margin: auto;
+    color: #334155;
+}
+
+.highlight {
+    color: #1e40af;
+    font-weight: bold;
+}
+
+.bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    margin-top: 70px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+}
+
+.signature {
+    border-top: 2px solid #64748b;
+    padding-top: 10px;
+    width: 230px;
+    color: #475569;
+}
+
+.certificate-code {
+    margin-top: 30px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width:700px) {
+    .container {
+        padding: 10px;
+    }
+
+    .certificate {
+        padding: 45px 20px;
+        min-height: auto;
+    }
+
+    .certificate h1 {
+        font-size: 30px;
+    }
+
+    .name {
+        font-size: 27px;
+        padding: 10px;
+    }
+
+    .description {
+        font-size: 16px;
+    }
+
+    .bottom {
+        flex-direction: column;
+        align-items: center;
+        margin-top: 40px;
+    }
+}
+
+@media print {
+
+    body {
+        background: white;
+    }
+
+    .container {
+        padding: 0;
+        max-width: none;
+    }
+
+    .actions {
+        display: none;
+    }
+
+    .certificate {
+        box-shadow: none;
+        min-height: 95vh;
+        border: 12px solid #1e40af;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    @page {
+        size: landscape;
+        margin: 10mm;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="actions">
+
+        <button class="btn" onclick="window.print()">
+            🖨️ Print / Save as PDF
+        </button>
+
+        <a class="btn" href="{% url 'my_shifts' %}">
+            Back to My Shifts
+        </a>
+
+        <a class="btn" href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+
+    </div>
+
+    <div class="certificate">
+
+        <div class="logo">
+            VOLUNTEERCONNECT
+        </div>
+
+        <h1>CERTIFICATE</h1>
+
+        <p class="subtitle">
+            OF VOLUNTEERING
+        </p>
+
+        <p style="margin-top:40px;font-size:18px;">
+            This certificate is proudly presented to
+        </p>
+
+        <div class="name">
+            {{ user.username }}
+        </div>
+
+        <div class="description">
+
+            <p>
+                In recognition of your valuable participation,
+                commitment and contribution to the volunteering activity
+            </p>
+
+            <h2 class="highlight">
+                {{ registration.shift.title }}
+            </h2>
+
+            <p>
+                organized at <span class="highlight">{{ registration.shift.location }}</span>
+                on <span class="highlight">{{ registration.shift.date }}</span>.
+            </p>
+
+            <p>
+                Your attendance has been verified for
+                <span class="highlight">{{ hours }} hours</span>
+                of volunteering service.
+            </p>
+
+            <p>
+                Thank you for making a positive difference
+                through your time and service.
+            </p>
+
+        </div>
+
+        <div class="bottom">
+
+            <div class="signature">
+                <strong>VolunteerConnect</strong>
+                <p>Community Service</p>
+            </div>
+
+            <div class="signature">
+                <strong>{{ registration.shift.date }}</strong>
+                <p>Date of Activity</p>
+            </div>
+
+        </div>
+
+        <div class="certificate-code">
+            Certificate ID: {{ registration.certificate_code }}
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

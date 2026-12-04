@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard | VolunteerConnect</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fb;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px;
+}
+
+.header {
+    background: linear-gradient(135deg,#1e40af,#60a5fa);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.header h1 { margin-bottom: 10px; }
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.05);
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th, td {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+tr:hover { background: #f8fafc; }
+
+.rank {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.top {
+    background: #eff6ff;
+}
+
+.btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.btn:hover { background: #1d4ed8; }
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+
+@media(max-width:600px) {
+    .container { padding: 12px; }
+    .card { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🏆 Volunteer Leaderboard</h1>
+        <p>Recognizing volunteers based on verified participation and hours.</p>
+    </div>
+
+    <div class="card">
+
+        <h2 style="margin-bottom:20px;">Top Volunteers</h2>
+
+        {% if leaderboard %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Volunteer</th>
+                    <th>Completed Shifts</th>
+                    <th>Verified Hours</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for volunteer in leaderboard %}
+
+                <tr {% if forloop.counter <= 3 %}class="top"{% endif %}>
+
+                    <td class="rank">
+
+                        {% if forloop.counter == 1 %}
+                            🥇
+                        {% elif forloop.counter == 2 %}
+                            🥈
+                        {% elif forloop.counter == 3 %}
+                            🥉
+                        {% else %}
+                            #{{ forloop.counter }}
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ volunteer.username }}
+                    </td>
+
+                    <td>
+                        {{ volunteer.completed_shifts }}
+                    </td>
+
+                    <td>
+                        <strong>{{ volunteer.hours }}</strong> hrs
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+            <div class="empty">
+                <h3>No leaderboard data yet</h3>
+                <p>Verified attendance will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <a class="btn" href="{% url 'dashboard' %}">
+        🏠 Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

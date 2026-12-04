@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance | VolunteerConnect</title>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fb;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px;
+}
+
+.header {
+    background: linear-gradient(135deg,#1e40af,#60a5fa);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.header h1 { margin-bottom: 10px; }
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.05);
+    margin-bottom: 20px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 15px;
+}
+
+.detail {
+    padding: 15px;
+    background: #eff6ff;
+    border-radius: 12px;
+}
+
+.detail strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #1d4ed8;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+tr:hover { background: #f8fafc; }
+
+.btn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    background: #2563eb;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.btn:hover { background: #1d4ed8; }
+
+.green { background: #059669; }
+.green:hover { background: #047857; }
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.messages {
+    margin-bottom: 15px;
+}
+
+.message {
+    background: #dcfce7;
+    color: #166534;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+@media(max-width:650px) {
+    .container { padding: 12px; }
+    .card { padding: 15px; }
+    th,td { padding: 9px; font-size: 13px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>✅ Attendance Management</h1>
+        <p>Manage volunteer participation and verify attendance.</p>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="card">
+
+        <h2 style="margin-bottom:20px;">{{ shift.title }}</h2>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>📍 Location</strong>
+                {{ shift.location }}
+            </div>
+
+            <div class="detail">
+                <strong>📅 Date</strong>
+                {{ shift.date }}
+            </div>
+
+            <div class="detail">
+                <strong>⏰ Time</strong>
+                {{ shift.start_time }} - {{ shift.end_time }}
+            </div>
+
+            <div class="detail">
+                <strong>👥 Registered</strong>
+                {{ registrations.count }} Volunteers
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2 style="margin-bottom:20px;">Volunteer Attendance</h2>
+
+        {% if registrations %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div style="overflow-x:auto;">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Volunteer</th>
+                            <th>Email</th>
+                            <th>Attendance</th>
+                            <th>Hours</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for registration in registrations %}
+
+                        <tr>
+
+                            <td>
+                                {{ registration.volunteer.username }}
+                            </td>
+
+                            <td>
+                                {{ registration.volunteer.email|default:"No email" }}
+                            </td>
+
+                            <td>
+
+                                <label style="display:flex;align-items:center;gap:8px;">
+
+                                    <input
+                                        type="checkbox"
+                                        name="attendance_ids"
+                                        value="{{ registration.id }}"
+                                        {% if registration.attendance_marked %}
+                                            checked
+                                        {% endif %}
+                                    >
+
+                                    {% if registration.attendance_marked %}
+                                        <span class="status">Verified</span>
+                                    {% else %}
+                                        <span class="status pending">Pending</span>
+                                    {% endif %}
+
+                                </label>
+
+                            </td>
+
+                            <td>
+                                {{ registration.shift_hours }} hrs
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="actions">
+
+                <button class="btn green" type="submit">
+                    Save Attendance
+                </button>
+
+            </div>
+
+        </form>
+
+        {% else %}
+
+            <p>No volunteers registered for this shift yet.</p>
+
+        {% endif %}
+
+        <div class="actions">
+
+            <form method="POST"
+                  action="{% url 'send_shift_reminders' shift.id %}">
+                {% csrf_token %}
+
+                <button class="btn" type="submit">
+                    📧 Send Email Reminders
+                </button>
+
+            </form>
+
+            <a class="btn" href="{% url 'dashboard' %}">
+                🏠 Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

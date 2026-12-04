@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shift Calendar | VolunteerConnect</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fb;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 30px;
+}
+
+.header {
+    background: linear-gradient(135deg, #1d4ed8, #60a5fa);
+    padding: 30px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.header p {
+    color: #e0edff;
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.navigation h2 {
+    color: #1e3a8a;
+    text-align: center;
+}
+
+.btn {
+    text-decoration: none;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+.calendar {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    overflow-x: auto;
+}
+
+.calendar-grid {
+    min-width: 800px;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekday {
+    background: #dbeafe;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    color: #1e40af;
+    border: 1px solid #e2e8f0;
+}
+
+.day {
+    min-height: 140px;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #1e293b;
+}
+
+.day.other-month {
+    background: #f8fafc;
+}
+
+.day.today {
+    background: #eff6ff;
+    border: 2px solid #3b82f6;
+}
+
+.day-number {
+    display: block;
+    color: #111827 !important;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    min-height: 24px;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.event {
+    background: #dbeafe;
+    border-left: 4px solid #2563eb;
+    padding: 8px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.event-title {
+    font-weight: bold;
+    color: #1e40af;
+    margin-bottom: 4px;
+}
+
+.event-details {
+    color: #334155;
+    margin-top: 3px;
+}
+
+.event-link {
+    display: inline-block;
+    margin-top: 6px;
+    color: #1d4ed8;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.empty {
+    background: white;
+    padding: 30px;
+    text-align: center;
+    margin-top: 20px;
+    border-radius: 15px;
+    color: #64748b;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 12px;
+    }
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .calendar {
+        padding: 10px;
+    }
+
+    .navigation h2 {
+        font-size: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📅 Volunteer Shift Calendar</h1>
+        <p>Explore and plan your upcoming volunteering activities.</p>
+    </div>
+
+    <div class="navigation">
+
+        <a class="btn"
+           href="?year={{ previous_year }}&month={{ previous_month }}">
+           ← Previous
+        </a>
+
+        <h2>{{ month_name }} {{ year }}</h2>
+
+        <a class="btn"
+           href="?year={{ next_year }}&month={{ next_month }}">
+           Next →
+        </a>
+
+    </div>
+
+    <div class="calendar">
+
+        <div class="calendar-grid">
+
+            <div class="weekday">Monday</div>
+            <div class="weekday">Tuesday</div>
+            <div class="weekday">Wednesday</div>
+            <div class="weekday">Thursday</div>
+            <div class="weekday">Friday</div>
+            <div class="weekday">Saturday</div>
+            <div class="weekday">Sunday</div>
+
+            {% for week in weeks %}
+                {% for day in week %}
+
+                    <div class="day
+                        {% if not day.in_month %}other-month{% endif %}
+                        {% if day.date == today %}today{% endif %}">
+
+                        <div class="day-number">
+                            {{ day.date.day }}
+                        </div>
+
+                        {% for shift in day.shifts %}
+
+                            <div class="event">
+
+                                <div class="event-title">
+                                    {{ shift.title }}
+                                </div>
+
+                                <div class="event-details">
+                                    📍 {{ shift.location }}
+                                </div>
+
+                                <div class="event-details">
+                                    ⏰ {{ shift.start_time|time:"g:i A" }}
+                                    -
+                                    {{ shift.end_time|time:"g:i A" }}
+                                </div>
+
+                                <div class="event-details">
+                                    👥 {{ shift.registered_count }}/{{ shift.capacity }}
+                                </div>
+
+                                <a class="event-link"
+                                   href="{% url 'dashboard' %}">
+                                   View Shift
+                                </a>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <div class="footer-links">
+
+        <a class="btn" href="{% url 'dashboard' %}">
+            🏠 Dashboard
+        </a>
+
+        <a class="btn" href="{% url 'my_shifts' %}">
+            📋 My Shifts
+        </a>
+
+        <a class="btn" href="{% url 'leaderboard' %}">
+            🏆 Leaderboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

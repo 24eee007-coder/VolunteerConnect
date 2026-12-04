@@ -1,0 +1,382 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VolunteerConnect | Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+.sidebar{position:fixed;width:240px;height:100vh;background:#1e3a8a;color:white;padding:25px 18px;overflow-y:auto}
+.logo{font-size:23px;font-weight:bold;margin-bottom:30px}
+.sidebar a{display:block;color:white;text-decoration:none;padding:13px 14px;border-radius:10px;margin:8px 0}
+.sidebar a:hover{background:#ffffff20}
+.main{margin-left:240px;padding:25px}
+.top{background:linear-gradient(135deg,#2563eb,#1e40af);color:white;padding:25px;border-radius:18px;margin-bottom:25px}
+.top h1{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:25px}
+.stat{background:white;border-radius:16px;padding:22px;box-shadow:0 4px 14px #00000008}
+.stat h3{font-size:14px;color:#64748b;margin:0 0 10px}
+.stat p{font-size:28px;font-weight:bold;color:#2563eb;margin:0}
+.card{background:white;border-radius:16px;padding:22px;margin-bottom:25px;box-shadow:0 4px 14px #00000008}
+.card h2{margin-top:0;color:#1e40af}
+.shift{border:1px solid #e2e8f0;border-radius:15px;padding:20px;margin:15px 0}
+.shift h3{color:#2563eb;margin-top:0}
+.btn{display:inline-block;background:#2563eb;color:white;text-decoration:none;padding:10px 15px;border-radius:9px;border:none;cursor:pointer;margin:5px 3px}
+.btn:hover{background:#1d4ed8}
+.badge{display:inline-block;background:#dbeafe;color:#1d4ed8;padding:6px 10px;border-radius:20px;font-size:12px}
+input,select{padding:12px;border:1px solid #cbd5e1;border-radius:9px;margin:5px;max-width:100%}
+.messages{background:#dcfce7;color:#166534;padding:15px;border-radius:12px;margin-bottom:20px}
+.empty{text-align:center;color:#64748b;padding:30px}
+
+.logout-btn{
+    width:100%;
+    background:#dc2626;
+    color:white;
+    padding:12px;
+    border:none;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:15px;
+    margin-top:10px;
+}
+.logout-btn:hover{background:#b91c1c}
+
+@media(max-width:800px){
+.sidebar{position:relative;width:100%;height:auto}
+.main{margin-left:0;padding:15px}
+.sidebar a{display:inline-block}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">💙 VolunteerConnect</div>
+
+    <a href="{% url 'dashboard' %}">🏠 Dashboard</a>
+    <a href="{% url 'my_shifts' %}">📋 My Shifts</a>
+    <a href="{% url 'calendar' %}">📅 Shift Calendar</a>
+    <a href="{% url 'leaderboard' %}">🏆 Leaderboard</a>
+    <a href="{% url 'notifications' %}">🔔 Notifications</a>
+    <a href="{% url 'profile' %}">👤 My Profile</a>
+
+    {% if role == 'ADMIN' %}
+        <a href="{% url 'analytics' %}">📊 Analytics</a>
+        <a href="{% url 'export_report' %}">📥 Export CSV</a>
+        <a href="/admin/">⚙ Admin Panel</a>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                🚪 Logout
+            </button>
+        </form>
+    {% endif %}
+
+</aside>
+
+<main class="main">
+
+<div class="top">
+    <h1>Welcome to VolunteerConnect 👋</h1>
+    <p>Discover opportunities, participate in activities and make a positive impact in your community.</p>
+
+    {% if user.is_authenticated %}
+        <p>Welcome, <strong>{{ user.username }}</strong>!</p>
+        <p><strong>Your Role:</strong> {{ role }}</p>
+    {% else %}
+        <p>Join our volunteer community today.</p>
+        <a class="btn" href="{% url 'signup' %}">Get Started</a>
+    {% endif %}
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="messages">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="stats">
+    <div class="stat">
+        <h3>Available Shifts</h3>
+        <p>{{ total_shifts|default:shifts.count }}</p>
+    </div>
+
+    <div class="stat">
+        <h3>My Registrations</h3>
+        <p>{{ registration_count|default:0 }}</p>
+    </div>
+
+    <div class="stat">
+        <h3>Completed Shifts</h3>
+        <p>{{ completed_count|default:0 }}</p>
+    </div>
+
+    <div class="stat">
+        <h3>Volunteer Hours</h3>
+        <p>{{ volunteer_hours|default:0 }}</p>
+    </div>
+</div>
+
+{% if role == 'ADMIN' or role == 'ORGANIZER' %}
+<div class="card">
+    <h2>➕ Create New Shift</h2>
+    <p>Create and organize new volunteering activities.</p>
+    <a class="btn" href="{% url 'create_shift' %}">➕ Create Shift</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>🔎 Explore Volunteer Opportunities</h2>
+
+    <input type="text" id="searchInput"
+           placeholder="Search shift or location..."
+           onkeyup="filterShifts()">
+
+    <input type="date" id="dateFilter"
+           onchange="filterShifts()">
+
+    <button class="btn" onclick="clearFilters()">Clear Filters</button>
+</div>
+
+<div class="card">
+    <h2>🌟 Available Activities</h2>
+
+    <p id="liveStatus" style="color:green;">
+        🟢 Live updates connected
+    </p>
+
+    {% for shift in shifts %}
+
+    <div class="shift"
+         data-shift-id="{{ shift.id }}"
+         data-title="{{ shift.title|lower }}"
+         data-location="{{ shift.location|lower }}"
+         data-date="{{ shift.date|date:'Y-m-d' }}">
+
+        <h3>{{ shift.title }}</h3>
+
+        <p>📍 <strong>Location:</strong> {{ shift.location }}</p>
+        <p>📅 <strong>Date:</strong> {{ shift.date }}</p>
+
+        <p>⏰ <strong>Time:</strong>
+            {{ shift.start_time }} – {{ shift.end_time }}
+        </p>
+
+        <p>👥 <strong>Registered:</strong>
+            <span class="registered-count">
+                {{ shift.registered_count }} / {{ shift.capacity }}
+            </span>
+        </p>
+
+        <p>{{ shift.description }}</p>
+
+        {% if user.is_authenticated %}
+
+            {% if shift.spots_remaining > 0 %}
+
+                {% if shift.date >= today %}
+
+                    <span class="badge spots-remaining">
+                        {{ shift.spots_remaining }} spots remaining
+                    </span>
+
+                    <form method="POST"
+                          action="{% url 'join_shift' shift.id %}">
+                        {% csrf_token %}
+                        <button class="btn" type="submit">
+                            🤝 Join Shift
+                        </button>
+                    </form>
+
+                {% else %}
+                    <span class="badge">Shift date passed</span>
+                {% endif %}
+
+            {% else %}
+                <span class="badge">Shift Full</span>
+            {% endif %}
+
+            {% if role == 'ADMIN' or role == 'ORGANIZER' and shift.organizer == user or role == 'ZONE_LEAD' and shift.zone == user.profile.zone %}
+
+                <a class="btn" href="{% url 'attendance' shift.id %}">
+                    ✔ Attendance
+                </a>
+
+                <a class="btn" href="{% url 'send_shift_reminders' shift.id %}">
+                    📧 Send Reminders
+                </a>
+
+            {% endif %}
+
+        {% else %}
+            <a class="btn" href="{% url 'login' %}">
+                Login to Join
+            </a>
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+        <div class="empty">
+            <h3>No shifts available</h3>
+            <p>New activities will appear here.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if role != 'VOLUNTEER' %}
+
+<div class="card">
+    <h2>🛠️ My Management Access</h2>
+
+    {% if role == 'ADMIN' %}
+        <p>👑 Admin: You have access to all shifts and reports.</p>
+    {% elif role == 'ORGANIZER' %}
+        <p>📋 Organizer: You can manage attendance and reminders for your own shifts.</p>
+    {% elif role == 'ZONE_LEAD' %}
+        <p>📍 Zone Lead: You can manage shifts assigned to your zone.</p>
+    {% endif %}
+
+    {% for shift in managed_shifts %}
+        <div class="shift">
+            <h3>{{ shift.title }}</h3>
+            <p>📍 {{ shift.location }}</p>
+            <p>📅 {{ shift.date }}</p>
+
+            <a class="btn" href="{% url 'attendance' shift.id %}">
+                ✔ Attendance
+            </a>
+
+            <a class="btn" href="{% url 'send_shift_reminders' shift.id %}">
+                📧 Send Reminders
+            </a>
+        </div>
+    {% empty %}
+        <p>No shifts assigned for management.</p>
+    {% endfor %}
+</div>
+
+{% endif %}
+
+<div class="card">
+    <h2>✨ VolunteerConnect Features</h2>
+
+    <p>📅 <strong>Shift Calendar:</strong> Explore scheduled volunteering events.</p>
+    <p>✔ <strong>Attendance Verification:</strong> Organizers verify volunteer participation.</p>
+    <p>🏆 <strong>Leaderboard:</strong> Track verified volunteering hours.</p>
+    <p>⭐ <strong>Feedback:</strong> Share your experience after completing a shift.</p>
+    <p>📊 <strong>Organizer Analytics:</strong> Track registrations and participation.</p>
+    <p>📧 <strong>Email Reminders:</strong> Send reminders to registered volunteers.</p>
+    <p>🎓 <strong>Certificates:</strong> Receive certificates for verified activities.</p>
+    <p>📥 <strong>CSV Reports:</strong> Download activity reports.</p>
+</div>
+
+<footer style="text-align:center;color:#64748b;padding:20px">
+    VolunteerConnect © 2026 | Connecting Volunteers and Communities
+</footer>
+
+</main>
+
+<script>
+
+function filterShifts(){
+
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const date = document.getElementById('dateFilter').value;
+
+    document.querySelectorAll('.shift[data-title]').forEach(function(card){
+
+        const title = card.dataset.title;
+        const location = card.dataset.location;
+        const shiftDate = card.dataset.date;
+
+        const matchSearch = title.includes(search) || location.includes(search);
+        const matchDate = !date || shiftDate === date;
+
+        card.style.display = matchSearch && matchDate ? 'block' : 'none';
+
+    });
+}
+
+function clearFilters(){
+
+    document.getElementById('searchInput').value = '';
+    document.getElementById('dateFilter').value = '';
+
+    filterShifts();
+}
+
+// Live shift updates every 30 seconds
+
+function updateShiftData(){
+
+    fetch("{% url 'shift_updates' %}")
+        .then(response => {
+            if(!response.ok){
+                throw new Error("Connection failed");
+            }
+            return response.json();
+        })
+        .then(data => {
+
+            const status = document.getElementById('liveStatus');
+
+            if(status){
+                status.textContent = '🟢 Live updates connected';
+                status.style.color = 'green';
+            }
+
+            data.shifts.forEach(shift => {
+
+                const card = document.querySelector(
+                    `.shift[data-shift-id="${shift.id}"]`
+                );
+
+                if(card){
+
+                    const registered = card.querySelector('.registered-count');
+                    const remaining = card.querySelector('.spots-remaining');
+
+                    if(registered){
+                        registered.textContent =
+                            `${shift.registered_count} / ${shift.capacity}`;
+                    }
+
+                    if(remaining){
+                        remaining.textContent =
+                            `${shift.spots_remaining} spots remaining`;
+                    }
+
+                }
+
+            });
+
+        })
+        .catch(() => {
+
+            const status = document.getElementById('liveStatus');
+
+            if(status){
+                status.textContent = '🔴 Connection lost – trying to reconnect';
+                status.style.color = 'red';
+            }
+
+            console.log("Live update connection unavailable.");
+        });
+}
+
+updateShiftData();
+setInterval(updateShiftData, 30000);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolunteerConnect - Signup</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f5f7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+        h1 { color: #164e63; margin-bottom: 8px; }
+        p { color: #64748b; }
+        label { display: block; margin-top: 16px; font-weight: bold; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            background: #0f766e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #115e59; }
+        .link { text-align: center; margin-top: 20px; }
+        a { color: #0f766e; text-decoration: none; }
+        .errorlist { color: #dc2626; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Create Account</h1>
+        <p>Join VolunteerConnect and start volunteering.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <label>Username</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+
+            <label>Password</label>
+            {{ form.password1 }}
+            {{ form.password1.errors }}
+
+            <label>Confirm Password</label>
+            {{ form.password2 }}
+            {{ form.password2.errors }}
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <div class="link">
+            Already have an account?
+            <a href="{% url 'login' %}">Login</a>
+        </div>
+
+        <div class="link">
+            <a href="/">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

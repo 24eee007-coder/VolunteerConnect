@@ -1,0 +1,153 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Shifts | VolunteerConnect</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#1e293b}
+header{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:white;padding:25px 30px}
+header h1{margin:0 0 8px}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+nav a{color:white;text-decoration:none;background:#ffffff22;padding:10px 15px;border-radius:10px}
+nav a:hover{background:#ffffff40}
+.container{max-width:1200px;margin:25px auto;padding:0 15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:25px}
+.stat{background:white;border-radius:15px;padding:22px;box-shadow:0 4px 14px #00000008}
+.stat h3{font-size:14px;color:#64748b;margin:0 0 10px}
+.stat p{font-size:28px;font-weight:bold;color:#2563eb;margin:0}
+.card{background:white;border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 4px 14px #00000008}
+.card h2{margin-top:0;color:#1e40af}
+.shift{border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin:16px 0}
+.shift h3{margin-top:0;color:#1d4ed8}
+.badge{display:inline-block;padding:6px 10px;border-radius:30px;font-size:12px;background:#e0f2fe;color:#0369a1;margin:4px 4px 4px 0}
+.completed{background:#dcfce7;color:#166534}
+.pending{background:#fef3c7;color:#92400e}
+.btn{display:inline-block;text-decoration:none;border:none;background:#2563eb;color:white;padding:10px 15px;border-radius:9px;margin:5px 3px;cursor:pointer;font-size:14px}
+.btn:hover{background:#1d4ed8}
+.cancel{background:#dc2626}
+.cancel:hover{background:#b91c1c}
+input,select{padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:5px;max-width:100%}
+.empty{text-align:center;color:#64748b;padding:30px}
+@media(max-width:600px){header{padding:20px}.shift{padding:14px}.container{padding:0 10px}}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📋 My Volunteer Shifts</h1>
+    <p>Track your volunteering activities, attendance and certificates.</p>
+    <nav>
+        <a href="{% url 'dashboard' %}">🏠 Dashboard</a>
+        <a href="{% url 'calendar' %}">📅 Calendar</a>
+        <a href="{% url 'leaderboard' %}">🏆 Leaderboard</a>
+        <a href="{% url 'notifications' %}">🔔 Notifications</a>
+        <a href="{% url 'profile' %}">👤 Profile</a>
+    </nav>
+</header>
+
+<div class="container">
+
+<div class="stats">
+    <div class="stat">
+        <h3>Total Registered</h3>
+        <p>{{ registrations|length }}</p>
+    </div>
+    <div class="stat">
+        <h3>Completed / Verified</h3>
+        <p>{{ completed_count|default:0 }}</p>
+    </div>
+    <div class="stat">
+        <h3>Volunteer Hours</h3>
+        <p>{{ total_hours|default:0 }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>🔎 Find My Shifts</h2>
+    <input type="text" id="searchInput" placeholder="Search shift or location..." onkeyup="filterShifts()">
+    <select id="statusFilter" onchange="filterShifts()">
+        <option value="all">All Shifts</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="completed">Completed</option>
+        <option value="pending">Pending Attendance</option>
+    </select>
+    <button class="btn" onclick="clearFilters()">Clear</button>
+</div>
+
+<div class="card">
+    <h2>My Registered Activities</h2>
+
+    {% for registration in registrations %}
+    <div class="shift" data-search="{{ registration.shift.title|lower }} {{ registration.shift.location|lower }}" data-status="{% if registration.attendance_marked %}completed{% elif registration.shift.date < today %}pending{% else %}upcoming{% endif %}">
+        
+        <h3>{{ registration.shift.title }}</h3>
+
+        <p>📍 {{ registration.shift.location }}</p>
+        <p>📅 {{ registration.shift.date }}</p>
+        <p>⏰ {{ registration.shift.start_time }} – {{ registration.shift.end_time }}</p>
+
+        {% if registration.attendance_marked %}
+            <span class="badge completed">✔ Attendance Verified</span>
+        {% elif registration.shift.date < today %}
+            <span class="badge pending">⌛ Attendance Pending</span>
+        {% else %}
+            <span class="badge">📌 Upcoming</span>
+        {% endif %}
+
+        {% if registration.attendance_marked %}
+            <p><strong>Verified Hours:</strong> {{ registration.verified_hours }}</p>
+
+            <a class="btn" href="{% url 'certificate' registration.id %}">
+                🎓 Certificate
+            </a>
+
+            <a class="btn" href="{% url 'feedback' registration.id %}">
+                ⭐ Feedback
+            </a>
+        {% endif %}
+
+        {% if registration.shift.date >= today and not registration.attendance_marked %}
+            <form method="POST" action="{% url 'cancel_shift' registration.id %}" style="display:inline">
+                {% csrf_token %}
+                <button class="btn cancel" type="submit" onclick="return confirm('Are you sure you want to cancel this registration?')">
+                    ❌ Cancel Registration
+                </button>
+            </form>
+        {% endif %}
+
+    </div>
+    {% empty %}
+        <div class="empty">
+            <h3>No shifts registered yet!</h3>
+            <p>Explore available activities and join your first volunteering event.</p>
+            <a class="btn" href="{% url 'dashboard' %}">Explore Shifts</a>
+        </div>
+    {% endfor %}
+</div>
+
+</div>
+
+<script>
+function filterShifts(){
+    let search=document.getElementById('searchInput').value.toLowerCase();
+    let status=document.getElementById('statusFilter').value;
+    document.querySelectorAll('.shift').forEach(function(card){
+        let text=card.dataset.search;
+        let cardStatus=card.dataset.status;
+        let matchesSearch=text.includes(search);
+        let matchesStatus=status==='all'||cardStatus===status;
+        card.style.display=matchesSearch&&matchesStatus?'block':'none';
+    });
+}
+function clearFilters(){
+    document.getElementById('searchInput').value='';
+    document.getElementById('statusFilter').value='all';
+    filterShifts();
+}
+</script>
+</body>
+</html>

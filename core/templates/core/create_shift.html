@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Shift | VolunteerConnect</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#1e293b;
+}
+.container{
+    max-width:700px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:18px;
+    box-shadow:0 4px 14px #00000010;
+}
+h1{color:#1e40af}
+label{
+    display:block;
+    font-weight:bold;
+    margin-top:15px;
+}
+input,textarea{
+    width:100%;
+    padding:12px;
+    margin-top:7px;
+    border:1px solid #cbd5e1;
+    border-radius:9px;
+}
+textarea{resize:vertical}
+.btn{
+    display:inline-block;
+    background:#2563eb;
+    color:white;
+    padding:12px 18px;
+    border:none;
+    border-radius:9px;
+    cursor:pointer;
+    text-decoration:none;
+    margin-top:20px;
+}
+.btn:hover{background:#1d4ed8}
+.back{
+    display:inline-block;
+    color:#2563eb;
+    text-decoration:none;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>➕ Create Volunteer Shift</h1>
+<p>Create a new volunteering activity.</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Shift Title *</label>
+    <input type="text" name="title" required>
+
+    <label>Location *</label>
+    <input type="text" name="location" required>
+
+    <label>Date *</label>
+    <input type="date" name="date" required>
+
+    <label>Start Time *</label>
+    <input type="time" name="start_time" required>
+
+    <label>End Time *</label>
+    <input type="time" name="end_time" required>
+
+    <label>Volunteer Capacity *</label>
+    <input type="number" name="capacity" min="1" required>
+
+    <label>Zone</label>
+    <input type="text" name="zone" placeholder="Example: Zone 1">
+
+    <label>Description</label>
+    <textarea name="description" rows="4"></textarea>
+
+    <button class="btn" type="submit">Create Shift</button>
+</form>
+
+<a class="back" href="{% url 'dashboard' %}">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>
